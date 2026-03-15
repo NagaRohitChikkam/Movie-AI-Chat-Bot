@@ -1,0 +1,12 @@
+[
+    {
+        "time": "2026-03-15 12:10:21",
+        "user": "Recommend action movies",
+        "bot": "Here are 5 action movies: Mad Max Fury Road..."
+    },
+    {
+        "time": "2026-03-15 12:12:10",
+        "user": "Who directed Inception?",
+        "bot": "Inception was directed by Christopher Nolan."
+    }
+]

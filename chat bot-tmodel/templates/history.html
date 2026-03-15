@@ -1,0 +1,53 @@
+<!DOCTYPE html><html>
+<head><title>Chat History</title><style>
+
+body{
+    font-family: Arial;
+    background:#111;
+    color:white;
+    text-align:center;
+}
+
+table{
+    margin:auto;
+    width:80%;
+    border-collapse: collapse;
+}
+
+th, td{
+    border:1px solid #555;
+    padding:10px;
+}
+
+th{
+    background:#333;
+}
+
+tr:nth-child(even){
+    background:#1e1e1e;
+}
+
+button{
+    margin-top:20px;
+    padding:10px 20px;
+    background:red;
+    color:white;
+    border:none;
+}
+
+</style></head><body><h1>🎬 Movie Chatbot History</h1><table><tr>
+<th>Time</th>
+<th>User Question</th>
+<th>Bot Reply</th>
+</tr>{% for item in history %}
+
+<tr>
+<td>{{ item.time }}</td>
+<td>{{ item.user }}</td>
+<td>{{ item.bot }}</td>
+</tr>{% endfor %}
+
+</table><br><a href="/">
+<button>Back to Chat</button>
+</a></body>
+</html>

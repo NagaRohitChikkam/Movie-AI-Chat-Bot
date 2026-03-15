@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Movie Chatbot</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#111;
+color:white;
+display:flex;
+height:100vh;
+}
+
+/* LEFT SIDEBAR */
+
+#sidebar{
+width:250px;
+background:#1a1a1a;
+padding:20px;
+overflow-y:auto;
+border-right:1px solid #333;
+}
+
+#sidebar h2{
+margin-top:0;
+}
+
+.history-item{
+padding:10px;
+margin-bottom:8px;
+background:#222;
+border-radius:5px;
+cursor:pointer;
+}
+
+.history-item:hover{
+background:#333;
+}
+
+/* RIGHT CHAT AREA */
+
+#main{
+flex:1;
+display:flex;
+flex-direction:column;
+}
+
+#chatbox{
+flex:1;
+padding:20px;
+overflow-y:auto;
+}
+
+.message{
+margin:10px 0;
+padding:10px;
+border-radius:6px;
+max-width:70%;
+}
+
+.user{
+background:#007bff;
+margin-left:auto;
+text-align:right;
+}
+
+.bot{
+background:#444;
+}
+
+#inputArea{
+padding:15px;
+border-top:1px solid #333;
+}
+
+input{
+width:70%;
+padding:10px;
+}
+
+button{
+padding:10px 20px;
+background:red;
+color:white;
+border:none;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- LEFT HISTORY SIDEBAR -->
+
+<div id="sidebar">
+
+<h2>🕓 History</h2>
+
+<button onclick="newChat()">➕ New Chat</button>
+
+<button onclick="clearHistory()">🗑 Clear History</button>
+
+<br><br>
+
+<div id="historyList"></div>
+
+</div>
+
+<!-- RIGHT CHAT SECTION -->
+
+<div id="main">
+
+<h1 style="text-align:center;">🎬 Movie Chatbot</h1>
+
+<div id="chatbox"></div>
+
+<div id="inputArea">
+
+<input type="text" id="message" placeholder="Ask about movies...">
+
+<button onclick="sendMessage()">Send</button>
+
+</div>
+
+</div>
+
+<script>
+
+let input = document.getElementById("message");
+
+input.addEventListener("keypress", function(event){
+if(event.key === "Enter"){
+sendMessage();
+}
+});
+
+
+function sendMessage(){
+
+let message = document.getElementById("message").value;
+
+if(message.trim()==="") return;
+
+let chatbox=document.getElementById("chatbox");
+
+chatbox.innerHTML += `<div class="message user">${message}</div>`;
+
+document.getElementById("message").value="";
+
+chatbox.innerHTML += `<div class="message bot" id="typing">Typing...</div>`;
+
+fetch("/chat",{
+method:"POST",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify({message:message})
+})
+
+.then(res=>res.json())
+
+.then(data=>{
+
+document.getElementById("typing").remove();
+
+let reply=data.reply ? data.reply : "Error getting response";
+
+chatbox.innerHTML += `<div class="message bot">${reply}</div>`;
+
+chatbox.scrollTop=chatbox.scrollHeight;
+
+loadHistory();
+
+});
+
+}
+
+
+function loadHistory(){
+
+fetch("/history")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+let list=document.getElementById("historyList");
+
+list.innerHTML="";
+
+data.reverse().forEach(item=>{
+
+let div=document.createElement("div");
+
+div.className="history-item";
+
+div.innerText=item.user;
+
+div.onclick=function(){
+
+let chatbox=document.getElementById("chatbox");
+
+chatbox.innerHTML="";
+
+chatbox.innerHTML += `<div class="message user">${item.user}</div>`;
+
+chatbox.innerHTML += `<div class="message bot">${item.bot}</div>`;
+
+};
+
+list.appendChild(div);
+
+});
+
+});
+
+}
+
+loadHistory();
+
+function newChat(){
+
+let chatbox=document.getElementById("chatbox");
+
+chatbox.innerHTML="";
+
+}
+
+function clearHistory(){
+
+fetch("/clear_history")
+
+.then(res=>res.json())
+
+.then(data=>{
+
+alert("History cleared");
+
+loadHistory();
+
+let chatbox=document.getElementById("chatbox");
+
+chatbox.innerHTML="";
+
+});
+
+}
+
+</script>
+
+</body>
+</html>
